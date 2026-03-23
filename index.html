@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Agents 🎮</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #2b1e3f, #3c2a63, #1f1433);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+h1 {
+  margin: 40px 10px;
+  color: #e0d4ff;
+  font-size: 2.5rem;
+}
+
+/* BOX */
+.agent-box {
+  width: 95%;
+  max-width: 1350px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 30px;
+  padding: 50px;
+  backdrop-filter: blur(18px);
+}
+
+/* AGENT */
+.agent {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  transition: all 0.4s ease;
+}
+
+/* SLIDE EFFECT */
+.slide-in {
+  animation: slideIn 0.4s ease;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(80px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+
+.agent img:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 30px rgba(180,150,255,0.6);
+}
+.agent img {
+  width: 300px;
+  border-radius: 25px;
+}
+
+.agent-info h2 {
+  font-size: 2rem;
+  color: #f3e8ff;
+}
+
+.agent-info p {
+  color: #d1c4e9;
+}
+
+/* ARROWS */
+.controls {
+  margin-top: 30px;
+}
+
+.arrow {
+  font-size: 40px;
+  margin: 0 20px;
+  cursor: pointer;
+  color: #c8b6ff;
+}
+
+.gift {
+  font-size: 130px;
+  cursor: pointer;
+  animation: float 1.5s infinite alternate;
+}
+
+@keyframes float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-10px); }
+}
+
+/* POPUP THƯ (TO GẤP 5) */
+.popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  background: rgba(0,0,0,0.7);
+  justify-content: center;
+  align-items: center;
+}
+
+.letter {
+  width: 85%;
+  max-width: 500px;
+  background: white;
+  padding: 30px;
+  border-radius: 25px;
+  font-size: 1.1rem;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  animation: popUp 0.4s ease;
+}
+
+@keyframes popUp {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* THÔNG BÁO */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  background: #ffffff;
+  color: #333;
+  padding: 15px 25px;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+  display: none;
+  animation: fadeIn 0.3s;
+}
+
+@keyframes fadeIn {
+  from {opacity:0; transform: translateY(20px);}
+  to {opacity:1; transform: translateY(0);}
+}
+
+.close {
+  margin-top: 20px;
+  padding: 10px 20px;
+  background: #6d597a;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* MOBILE */
+@media (max-width: 700px) {
+  .agent {
+    flex-direction: column;
+  }
+
+  .agent img {
+    width: 100%;
+  }
+}
+#particles {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.heart {
+  position: absolute;
+  color: pink;
+  animation: floatUp 3s linear forwards;
+}
+
+@keyframes floatUp {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-200px);
+    opacity: 0;
+  }
+}
+.gift {
+  animation: shake 1s infinite;
+}
+
+@keyframes shake {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(3deg); }
+  50% { transform: rotate(-3deg); }
+  75% { transform: rotate(3deg); }
+  100% { transform: rotate(0deg); }
+}
+</style>
+</head>
+<div id="particles"></div>
+
+<body>
+
+<h1>Choose your birthday FUGGLER 🎮</h1>
+
+<div class="agent-box">
+  <div class="agent" id="agent"></div>
+
+  <div class="controls">
+    <span class="arrow" onclick="prev()">⟨</span>
+    <span class="arrow" onclick="next()">⟩</span>
+  </div>
+</div>
+
+<!-- POPUP THƯ -->
+<div class="popup" id="popup">
+  <div class="letter">
+    <img src="https://cdn.hstatic.net/products/200001055148/8_1250364893c945ce88fd659036c4b909.jpg" 
+      style="width:100%; height:250px; object-fit:cover; border-radius:15px; margin-bottom:20px;">
+    <p id="letterText"></p>
+    <button class="close" onclick="closePopup()">Đóng</button>
+  </div>
+</div>
+
+<!-- THÔNG BÁO -->
+<div class="toast" id="toast">Không có gì ở đây, hãy chọn một fuggler khác 😆</div>
+
+<script>
+const agents = [
+  {
+    name: "FUGGLER 😤",
+    img: "https://images.squarespace-cdn.com/content/v1/615665c6316d2d5f95619433/1697519933954-KJ5E8A0UI236D9A963KU/320-15130-I-Wide-eyed-weirdo-black-Content.jpg?format=1500w",
+  },
+  {
+    name: "FUGGLER 🍟",
+    img: "https://toybook.com/wp-content/uploads/sites/4/2024/03/ToyMonster_FugglersLaboratoryMisfitsGaptoothMcGoo-jpg.webp",
+  },
+  {
+    name: "FUGGLER 🎭",
+    img: "https://img.cdn4dd.com/cdn-cgi/image/fit=contain,width=1200,height=672,format=auto/https://doordash-static.s3.amazonaws.com/media/photosV2/b0709700-5513-4286-97fc-141751fe22ac-retina-large.jpg",
+  },
+  {
+    name: "??? SPECIAL 🎁",
+    special: true
+  }
+];
+
+let index = 0;
+
+function render(direction = "right") {
+  const agent = agents[index];
+  const el = document.getElementById("agent");
+
+  el.classList.remove("slide-in");
+
+  setTimeout(() => {
+    if (agent.special) {
+      el.innerHTML = `
+        <div class="gift" onclick="openLetter()">🎁</div>
+        <div class="agent-info">
+          <h2>${agent.name}</h2>
+          <p>Bấm để mở bí mật 👀</p>
+        </div>
+      `;
+    } else {
+      el.innerHTML = `
+        <div onclick="showToast()" style="display:flex; align-items:center; gap:40px;">
+          <img src="${agent.img}">
+          <div class="agent-info">
+            <h2>${agent.name}</h2>
+            <p>${agent.desc}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    el.classList.add("slide-in");
+  }, 50);
+}
+
+function showToast() {
+  const toast = document.getElementById("toast");
+  toast.style.display = "block";
+
+  setTimeout(() => {
+    toast.style.display = "none";
+  }, 2000);
+}
+
+function next() {
+  index = (index + 1) % agents.length;
+  render("right");
+}
+
+function prev() {
+  index = (index - 1 + agents.length) % agents.length;
+  render("left");
+}
+
+function openLetter() {
+  document.getElementById("popup").style.display = "flex";
+  document.getElementById("letterText").innerText =
+"THƯ VIẾT Ở ĐẤY NHÁ=))";
+}
+
+function closePopup() {
+  document.getElementById("popup").style.display = "none";
+}
+
+render();
+function createHeart() { const heart = document.createElement("div"); heart.className = "heart"; heart.innerText = "💖"; heart.style.left = Math.random() * 100 + "vw"; heart.style.fontSize = Math.random() * 20 + 20 + "px"; document.getElementById("particles").appendChild(heart); setTimeout(() => { heart.remove(); }, 3000); } setInterval(createHeart, 500);
+let startX = 0;
+
+document.getElementById("agent").addEventListener("touchstart", (e) => {
+  startX = e.touches[0].clientX;
+});
+
+document.getElementById("agent").addEventListener("touchend", (e) => {
+  let endX = e.changedTouches[0].clientX;
+
+  if (startX - endX > 50) {
+    next(); // vuốt trái
+  }
+
+  if (endX - startX > 50) {
+    prev(); // vuốt phải
+  }
+});
+</script>
+
+</body>
+</html>
